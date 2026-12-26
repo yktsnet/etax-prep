@@ -37,12 +37,14 @@ const post = (handle, body) => handle(new Request('http://x/api/entries', {
   method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify(body),
 }));
 
+// Guarantee: Posting an entry with an unknown account returns 400
 test('存在しない勘定科目での登録は400を返す', async () => {
   const { handle } = setup();
   const res = await post(handle, { amount: 1000, account: 'nonexistent' });
   assert.equal(res.status, 400);
 });
 
+// Guarantee: Posting an entry with a missing, zero, or negative amount returns 400
 test('金額が無い、または0以下の登録は400を返す', async () => {
   const { handle } = setup();
   assert.equal((await post(handle, { account: 'tsushin' })).status, 400);
@@ -50,6 +52,7 @@ test('金額が無い、または0以下の登録は400を返す', async () => {
   assert.equal((await post(handle, { amount: -100, account: 'tsushin' })).status, 400);
 });
 
+// Guarantee: Patching a non-existent transaction returns 404
 test('存在しない取引の更新は404を返す', async () => {
   const { handle } = setup();
   const res = await handle(new Request('http://x/api/entries/nope', {
@@ -58,11 +61,13 @@ test('存在しない取引の更新は404を返す', async () => {
   assert.equal(res.status, 404);
 });
 
+// Guarantee: Requesting a non-existent receipt returns 404
 test('存在しない証憑の取得は404を返す', async () => {
   const { handle } = setup();
   assert.equal((await handle(new Request('http://x/api/receipts/nope/none.webp'))).status, 404);
 });
 
+// Guarantee: On creation, the default apportionment ratio and tax category are filled in from the chart of accounts
 test('登録時に勘定科目マスタの既定按分率と税率区分が補完される', async () => {
   const { handle } = setup();
   const e = await (await post(handle, { amount: 11000, account: 'tsushin' })).json();
@@ -70,6 +75,7 @@ test('登録時に勘定科目マスタの既定按分率と税率区分が補�
   assert.equal(e.vat, '10');
 });
 
+// Guarantee: Explicitly supplied apportionment ratio and tax category take precedence over the defaults
 test('明示した按分率と税率区分は既定より優先される', async () => {
   const { handle } = setup();
   const e = await (await post(handle, { amount: 11000, account: 'tsushin', ratio: 1, vat: 'gai' })).json();
@@ -77,12 +83,15 @@ test('明示した按分率と税率区分は既定より優先される', async
   assert.equal(e.vat, 'gai');
 });
 
+// Guarantee: An entry posted without a date is recorded with today's date
 test('日付を省略すると当日で登録される', async () => {
   const { handle } = setup();
   const e = await (await post(handle, { amount: 1000, account: 'tsushin' })).json();
   assert.equal(e.date, new Date().toISOString().slice(0, 10));
 });
 
+// Guarantee: A voided transaction drops out of aggregation
+// Guarantee: A voided transaction remains in storage
 test('取消しても取引は残り、集計からだけ外れる', async () => {
   const { store, handle } = setup();
   const e = await (await post(handle, { amount: 50000, account: 'shomohin', date: '2026-05-01' })).json();
@@ -100,6 +109,9 @@ test('取消しても取引は残り、集計からだけ外れる', async () =>
   assert.equal(store.entries[0].void, true);
 });
 
+// Guarantee: Detaching a receipt only removes the link from the transaction
+// Guarantee: A detached receipt is recorded in the detached list
+// Guarantee: The file of a detached receipt remains retrievable
 test('証憑を取り外しても紐付けが外れるだけで、ファイルは残る', async () => {
   const { store, handle } = setup();
   const e = await (await post(handle, { amount: 1000, account: 'tsushin' })).json();
@@ -115,6 +127,7 @@ test('証憑を取り外しても紐付けが外れるだけで、ファイル�
   assert.equal((await handle(new Request(`http://x/api/receipts/${e.id}/a.webp`))).status, 200);
 });
 
+// Guarantee: The dashboard can aggregate by a specified year
 test('ダッシュボードは年を指定して集計できる', async () => {
   const { handle } = setup();
   await post(handle, { amount: 10000, account: 'shomohin', date: '2026-05-01' });
@@ -124,6 +137,7 @@ test('ダッシュボードは年を指定して集計できる', async () => {
   assert.equal((await (await handle(new Request('http://x/api/dashboard?year=2027'))).json()).expense.total, 20000);
 });
 
+// Guarantee: An unknown route returns 404
 test('未知の経路は404を返す', async () => {
   const { handle } = setup();
   assert.equal((await handle(new Request('http://x/api/unknown'))).status, 404);

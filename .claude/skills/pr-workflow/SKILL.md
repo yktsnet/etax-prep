@@ -10,9 +10,9 @@ Execute the issue with the steps below. Pass the issue file path in $ARGUMENTS.
 2. With `git status`, confirm the branch is `claude/{id}-{branch-slug}` and the working tree is clean (issue() has already created the branch and worktree). If not, report and stop
 3. Read the target files and implement
 4. Do the pre-submission checks per the issue's 「確認」 item and the repo CLAUDE.md's 「静的チェック / 検証手段」. Also read the code to confirm caller and import consistency. Do not run execution or deploy commands (rebuild / deploy / production start)
-5. If the issue's 「保証」 section affects the repo's guarantee ledger `docs/guarantees/` (new, changed, or retired guarantee), update the ledger (the table in the relevant file) in the same PR as the tests, following the operation rules in `docs/guarantees/README.md`. A missed ledger update means the implementation is incomplete
-6. Run `git add {changed files}` and confirm `git diff --name-only --cached` exactly matches the issue's 「対象」 field (if the guarantee ledger was updated, it must be included there too). If it does not match, go back to implementation
-7. Commit (include the guarantee ledger in the same commit if updated). Put the report in the message body (issue-finish uses this body as the PR body as is). Create no temporary files; pass it on stdin with a heredoc, in a single command:
+5. If the issue's 「保証」 section adds, changes, or retires a guarantee, update the `Guarantee:` comment right before the test in the same PR as the test, then regenerate the list with `python3 .claude/scripts/guarantees.py list --write`. A missed comment update means the implementation is incomplete. Then run `python3 .claude/scripts/guarantees.py changed` and ask the user about any existing guarantee it reports that the 「保証」 section did not approve
+6. Run `git add {changed files}` and confirm `git diff --name-only --cached` exactly matches the issue's 「対象」 field (if `docs/guarantees.md` was regenerated, it must be included there too). If it does not match, go back to implementation
+7. Commit (include the regenerated `docs/guarantees.md` in the same commit if it changed). Put the report in the message body (issue-finish uses this body as the PR body as is). Create no temporary files; pass it on stdin with a heredoc, in a single command:
    ```
    git commit -F - <<'EOF'
    {type}: {タイトル}

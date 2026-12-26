@@ -28,7 +28,15 @@ The API is a single web-standard `Request → Response` handler (`core/api.mjs`)
 
 The store is swappable: `LocalStore` (files) and `GitHubStore` (GitHub Contents API) implement the same interface. In production the GitHub repository is the source of truth, and the git history doubles as the record of corrections and deletions required by the Electronic Books Preservation Act (電子帳簿保存法).
 
-Directory layout, storage format, and transaction fields: [context/structure.md](context/structure.md). Code conventions: [context/conventions.md](context/conventions.md). Full design decisions: [docs/design-decisions.md](docs/design-decisions.md). Guarantees fixed by tests: [docs/guarantees/](docs/guarantees/README.md).
+Directory layout, storage format, and transaction fields: [context/structure.md](context/structure.md). Code conventions: [context/conventions.md](context/conventions.md). Full design decisions: [docs/design-decisions.md](docs/design-decisions.md). Guarantees fixed by tests: [docs/guarantees.md](docs/guarantees.md).
+
+## Guarantees
+
+What the pure functions in `core/` (aggregation and tax calculation) and the responses of the HTTP API and the storage backend promise is written as `// Guarantee: <one English sentence>` right before the test that holds it. The UI (`public/`), its appearance and interactions, and anything checked by hand are not guarantees.
+
+- Before adding, changing or removing a guarantee, put the English sentence and its Japanese translation in the issue's 保証 section and get the user's approval
+- After editing the comments, regenerate `docs/guarantees.md` with `python3 .claude/scripts/guarantees.py list --write`. Do not edit it by hand
+- Before committing, run `python3 .claude/scripts/guarantees.py changed` and ask the user about any existing guarantee it reports that was not approved
 
 ## Cautions when changing things
 

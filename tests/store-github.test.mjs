@@ -15,6 +15,8 @@ const ok = (body) => new Response(JSON.stringify(body), {
   status: 200, headers: { 'content-type': 'application/json' },
 });
 
+// Guarantee: listEntries returns an empty list when the target does not exist (404)
+// Guarantee: readReceipt returns null when the target does not exist (404)
 test('取得の404は「まだ無い」として扱う', async () => {
   const restore = stubFetch(async () => notFound());
   try {
@@ -23,6 +25,7 @@ test('取得の404は「まだ無い」として扱う', async () => {
   } finally { restore(); }
 });
 
+// Guarantee: addEntry throws when a write is refused with a 404, rather than reporting success for a save that did not happen
 test('書き込みの404は握り潰さず例外にする', async () => {
   const restore = stubFetch(async (_url, init) => (init?.method === 'PUT' ? notFound() : ok([])));
   try {
@@ -33,6 +36,7 @@ test('書き込みの404は握り潰さず例外にする', async () => {
   } finally { restore(); }
 });
 
+// Guarantee: saveReceipt turns a failed write into an exception
 test('証憑の保存も書き込み失敗を例外にする', async () => {
   const restore = stubFetch(async (_url, init) => (init?.method === 'PUT' ? notFound() : ok([])));
   try {
@@ -40,6 +44,7 @@ test('証憑の保存も書き込み失敗を例外にする', async () => {
   } finally { restore(); }
 });
 
+// Guarantee: saveSettings turns a failed write into an exception
 test('設定の保存も書き込み失敗を例外にする', async () => {
   const restore = stubFetch(async (_url, init) => (init?.method === 'PUT' ? notFound() : ok(null)));
   try {
@@ -47,6 +52,7 @@ test('設定の保存も書き込み失敗を例外にする', async () => {
   } finally { restore(); }
 });
 
+// Guarantee: readReceipt refetches a receipt too large for the Contents API to return content (over 1MB) as raw and returns its bytes
 test('1MB を超える証憑は raw で取り直して中身を返す', async () => {
   const body = new Uint8Array([7, 8, 9]);
   const restore = stubFetch(async (_url, init) => (
@@ -59,6 +65,8 @@ test('1MB を超える証憑は raw で取り直して中身を返す', async ()
   } finally { restore(); }
 });
 
+// Guarantee: GitHubStore fails at construction when the token is missing
+// Guarantee: GitHubStore fails at construction when the repository is missing
 test('トークンとリポジトリが無ければ生成時に落とす', () => {
   assert.throws(() => new GitHubStore({ repo: 'o/r' }), /GITHUB_TOKEN/);
   assert.throws(() => new GitHubStore({ token: 't' }), /GITHUB_REPO/);

@@ -1,42 +1,42 @@
-# 規約
+# Conventions
 
-## 依存を増やさない
+## Do not add dependencies
 
-ビルドステップも npm 依存も持たない。素の ESM をブラウザと Node がそのまま読む。Lucide のアイコンは必要な分だけ `public/icons.js` に SVG として同梱してあり、CDN へ出ない。
+No build step and no npm dependencies. The browser and Node read plain ESM as is. Only the needed Lucide icons are bundled as SVG in `public/icons.js`; nothing goes out to a CDN.
 
-新しいライブラリを足す前に、それが無くて済まないかを先に検討する。この規模では大抵済む。
+Before adding a new library, first consider whether you can do without it. At this scale you usually can.
 
-## 業務ロジックを実行環境から切り離す
+## Keep business logic independent of the runtime
 
-`core/` は Node にも Workers にも依存しない。ファイルシステムやプロセス環境を触るのは `store-local.mjs` と `dev/server.mjs` だけ。
+`core/` depends on neither Node nor Workers. Only `store-local.mjs` and `dev/server.mjs` touch the file system or process environment.
 
-新しい API を足すときは `core/api.mjs` に書く。`dev/server.mjs` や `functions/` には書かない。
+When adding a new API, write it in `core/api.mjs`. Do not write it in `dev/server.mjs` or `functions/`.
 
-## 集計は純関数にする
+## Keep aggregation pure
 
-`core/aggregate.mjs` と `core/tax.mjs` の関数は入力から出力を返すだけにし、取得も保存もしない。テストが書けるのはこの性質による。
+Functions in `core/aggregate.mjs` and `core/tax.mjs` only return output from input; they neither fetch nor save. This property is what makes them testable.
 
-## 年に依存する数値は設定に出す
+## Put year-dependent numbers in config
 
-税率・控除額・上限は `config/tax-<年>.json` に置き、計算コードは年を知らない。金額のしきい値（10万・30万など）も同様に扱えるものは設定へ寄せる。
+Tax rates, deduction amounts, and caps go in `config/tax-<年>.json`; calculation code knows nothing about years. Amount thresholds (100,000, 300,000, etc.) likewise move into config where they can.
 
-## 記録を消さない
+## Never erase records
 
-取消は `void` フラグ、証憑の取り外しは `detachedReceipts` への退避で表す。行やファイルを削除する実装を書かない。電子帳簿保存法が訂正・削除の履歴を求めるため。
+Voiding is expressed by the `void` flag, and detaching a receipt by moving it to `detachedReceipts`. Do not write code that deletes lines or files, because the Electronic Books Preservation Act (電子帳簿保存法) requires a history of corrections and deletions.
 
 ## UI
 
-- ダーク専用。`prefers-color-scheme` の分岐を書かない
-- 色を持つのはチャートだけ。UI クロームは無彩色＋抑えたアクセント1色に留める
-- チャートの配色は `dataviz` skill の検証済みパレットに従う。色を足すときは `validate_palette.js` を通す
-- アイコンは Lucide。絵文字を UI に使わない
-- CSS の色は必ず `:root` のトークン経由で参照する。生の16進をルール中に書かない
+- Dark-only. Do not write `prefers-color-scheme` branches
+- Only charts carry color. UI chrome stays achromatic plus one subdued accent color
+- Chart colors follow the validated palette of the `dataviz` skill. When adding a color, run `validate_palette.js`
+- Icons are Lucide. No emoji in the UI
+- Always reference CSS colors through `:root` tokens. No raw hex in rules
 
-## 命名
+## Naming
 
-- 保存されるデータのキーは英語、UI に出る文字列は日本語
-- 勘定科目は決算書の科目名をそのまま使う。独自の言い換えをしない
+- Keys of stored data are English; strings shown in the UI are Japanese
+- Account names use the names on the financial statement (決算書) as is. No rewording of your own
 
-## コメント
+## Comments
 
-WHAT は書かない。非自明な WHY（制度上の制約・回避策）だけを書く。
+Write comments in English. Do not write WHAT. Write only non-obvious WHY (institutional constraints, workarounds).

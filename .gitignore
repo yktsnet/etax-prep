@@ -13,5 +13,5 @@ Thumbs.db
 # node
 node_modules/
 
-# 帳簿の実データ（正本は GitHub の帳簿リポジトリ側）
+# Real ledger data (the source of truth is the GitHub ledger repository)
 data/

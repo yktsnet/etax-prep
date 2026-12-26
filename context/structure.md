@@ -1,67 +1,67 @@
-# 構成
+# Structure
 
-## ディレクトリ
+## Directories
 
-| パス | 内容 |
+| Path | Contents |
 |---|---|
-| `core/api.mjs` | API 本体。`Request → Response` の Web 標準ハンドラ。ローカルと本番が共有する |
-| `core/aggregate.mjs` | 按分・仕訳生成・科目×月・一括償却の展開・消費税・またぎ計上。純関数のみ |
-| `core/tax.mjs` | 給与所得控除・所得税・住民税・限界税率。純関数のみ |
-| `core/store-local.mjs` | ローカル開発用の保存先（`data/` 配下のファイル） |
-| `core/store-github.mjs` | 本番の保存先（GitHub Contents API） |
-| `dev/server.mjs` | node:http アダプタ。静的配信も担う |
-| `functions/api/[[path]].js` | Cloudflare Pages Functions アダプタ |
-| `config/accounts.json` | 勘定科目マスタ（アイコン・既定税率区分・既定按分率） |
-| `config/tax-<年>.json` | 税率表と各控除額。年ごとに1ファイル |
-| `public/` | UI。`index.html` / `app.js` / `charts.js` / `icons.js` / `style.css` |
-| `tests/` | `core/` の純関数に対するテスト |
-| `data/` | ローカル実行時の帳簿。git 管理外 |
+| `core/api.mjs` | The API itself. A web-standard `Request → Response` handler shared by local and production |
+| `core/aggregate.mjs` | Apportionment, journal entry generation, account × month, lump-sum depreciation expansion, consumption tax, year-crossing accruals. Pure functions only |
+| `core/tax.mjs` | Salary income deduction, income tax, resident tax, marginal rate. Pure functions only |
+| `core/store-local.mjs` | Store for local development (files under `data/`) |
+| `core/store-github.mjs` | Production store (GitHub Contents API) |
+| `dev/server.mjs` | node:http adapter. Also serves static files |
+| `functions/api/[[path]].js` | Cloudflare Pages Functions adapter |
+| `config/accounts.json` | Chart of accounts (icon, default tax category, default apportionment ratio) |
+| `config/tax-<年>.json` | Tax rate tables and deduction amounts. One file per year |
+| `public/` | UI. `index.html` / `app.js` / `charts.js` / `icons.js` / `style.css` |
+| `tests/` | Tests for the pure functions in `core/` |
+| `data/` | Ledger for local runs. Not tracked by git |
 
-## データの流れ
+## Data flow
 
 ```
-入力（ブラウザ）
+Entry (browser)
   → POST /api/entries
-  → core/api.mjs        既定値の補完・検証
-  → Store               entries/YYYY-MM.jsonl へ追記
-                        receipts/<id>/<file> へ証憑
+  → core/api.mjs        fill defaults, validate
+  → Store               append to entries/YYYY-MM.jsonl
+                        receipts to receipts/<id>/<file>
 
-表示
+Display
   → GET /api/dashboard?year=YYYY
   → Store.listEntries()
-  → core/aggregate.mjs  effectiveEntries で「その年に計上する金額」へ展開
-                        （一括償却は3年均等に分解される）
-  → core/tax.mjs        給与と合算して税額を算出
+  → core/aggregate.mjs  effectiveEntries expands into "amounts booked in that year"
+                        (lump-sum depreciation is split evenly over 3 years)
+  → core/tax.mjs        combine with salary and compute tax
   → JSON
 ```
 
-## 保存形式
+## Storage format
 
 ```
 <LEDGER_ROOT>/
-  entries/YYYY-MM.jsonl     1行1取引。月ごとに1ファイル
-  receipts/<entryId>/*.webp  電子取引データ（スクショ）
-  settings.json              給与履歴・所得控除・源泉徴収税額
+  entries/YYYY-MM.jsonl     one transaction per line. One file per month
+  receipts/<entryId>/*.webp  electronic transaction data (screenshots)
+  settings.json              salary history, income deductions, withholding tax amount
 ```
 
-取引の主なフィールド:
+Main transaction fields:
 
-| キー | 意味 |
+| Key | Meaning |
 |---|---|
 | `kind` | `expense` / `revenue` |
-| `date` | 計上日。期中は入金日・支払日基準 |
-| `account` | 勘定科目コード（`config/accounts.json`） |
-| `amount` | 税込の額面 |
-| `ratio` | 家事按分率。集計は `amount × ratio` |
-| `vat` | 税率区分 `10` / `8` / `gai` |
-| `assetKind` | `lump`（一括償却）/ `small`（少額特例）/ `null` |
-| `accrual` | `receivable`（未収）/ `payable`（未払）/ `null` |
-| `void` | 取消フラグ。集計から外れるが行は残る |
-| `receipts` | 紐付いた証憑のパス |
-| `detachedReceipts` | 取り外した証憑のパス。ファイル自体は残る |
+| `date` | Booking date. Cash basis (receipt / payment date) during the year |
+| `account` | Account code (`config/accounts.json`) |
+| `amount` | Face amount, tax included |
+| `ratio` | Household apportionment ratio (家事按分). Aggregation uses `amount × ratio` |
+| `vat` | Tax category `10` / `8` / `gai` |
+| `assetKind` | `lump` (lump-sum depreciation, 一括償却) / `small` (small-amount exemption, 少額特例) / `null` |
+| `accrual` | `receivable` (未収) / `payable` (未払) / `null` |
+| `void` | Void flag. Excluded from aggregation but the line remains |
+| `receipts` | Paths of linked receipts |
+| `detachedReceipts` | Paths of detached receipts. The files themselves remain |
 
-## UI の構成
+## UI layout
 
-タブは5つ。Entry（入力）／ Ledger（一覧・編集）／ Business（事業の数字）／ Tax（申告の数字）／ Settings（給与・控除）。
+There are five tabs: Entry (input) / Ledger (list and edit) / Business (business figures) / Tax (filing figures) / Settings (salary and deductions).
 
-Business には給与を出さない。給与と合算するのは申告のためであり、事業の実態を見る画面には混ぜない。
+Do not show salary on Business. Salary is combined only for the tax filing, and is not mixed into the screen that shows the state of the business.

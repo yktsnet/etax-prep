@@ -9,7 +9,7 @@ import { createApi } from '../core/api.mjs';
 const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const PORT = Number(process.env.PORT ?? 8099);
 
-// 既定はローカルのファイル。STORE=github でクラウド本番と同じ経路を手元から検証できる。
+// Default is local files. STORE=github exercises the production cloud path from your machine.
 const store = process.env.STORE === 'github'
   ? new GitHubStore({
     token: process.env.GITHUB_TOKEN,

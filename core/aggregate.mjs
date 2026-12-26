@@ -10,7 +10,7 @@ export function applied(entry) {
   return entry.void ? 0 : Math.round(entry.amount * (entry.ratio ?? 1));
 }
 
-// 貸方は事業主借に固定。売上は入金日基準のため借方も事業主貸に寄せる。
+// Expense credit is fixed to 事業主借 (owner's capital). Revenue is cash-basis, so its debit is 事業主貸 (owner's drawings).
 export function toJournal(entry, accounts) {
   const a = accountMap(accounts).get(entry.account);
   const amount = applied(entry);
@@ -19,8 +19,8 @@ export function toJournal(entry, accounts) {
     : { date: entry.date, debit: a.name, credit: '事業主借', amount };
 }
 
-// 一括償却は取得年から3年均等で費用化する。取得年以外にも当年分が立つため、
-// 集計の前に「その年に計上する金額」へ展開する。少額特例は取得年に全額なので素通し。
+// Lump-sum depreciation (一括償却) is expensed evenly over 3 years, so later years get a share too.
+// Expand to per-year amounts before aggregating. 少額特例 (small-amount) is all in year one: pass through.
 export function effectiveEntries(entries, year) {
   const out = [];
   for (const e of entries) {
@@ -60,7 +60,7 @@ export function assetLedger(entries, year) {
     .sort((a, b) => a.date.localeCompare(b.date));
 }
 
-// 税込金額から内税を割り戻す。免税・2割特例・本則のどれを選んでも比較できるよう3通り出す。
+// Back out tax from tax-inclusive amounts. Return exempt, 20% special and standard (本則) for comparison.
 export function consumptionTax(entries, year) {
   const rate = (v) => (v === '8' ? 8 : v === '10' ? 10 : 0);
   const vatOf = (e) => {
@@ -85,7 +85,7 @@ export function consumptionTax(entries, year) {
   };
 }
 
-// 年をまたぐ未収・未払。期中は入金日基準で入れ、ここだけ発生主義へ寄せる。
+// Receivables/payables across years. Entries are cash-basis during the year; only these are accrual.
 export function accruals(entries, year) {
   const list = entries.filter((e) => !e.void && e.accrual && e.date.startsWith(String(year)));
   const sum = (k) => list.filter((e) => e.accrual === k).reduce((a, e) => a + e.amount, 0);
@@ -128,7 +128,7 @@ export function revenueByMonth(entries, year) {
   return { months, total: months.reduce((a, b) => a + b, 0) };
 }
 
-// 適用開始年月の履歴から、その年の給与収入と振込予定日を組み立てる。
+// Build the year's salary revenue and paydays from the effective-month history.
 export function salaryForYear(salaryHistory, year) {
   const sorted = [...salaryHistory].sort((a, b) => a.from.localeCompare(b.from));
   const months = Array(12).fill(0);

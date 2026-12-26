@@ -1,5 +1,5 @@
-// Lucide (ISC). 必要なアイコンのみを本家 lucide-static から抜き出して同梱する。
-// 外部CDNへ出ないことがこのアプリの前提（Cloudflare Access 配下・完全自己完結）。
+// Lucide (ISC). Only the needed icons are extracted from upstream lucide-static and bundled.
+// This app assumes no external CDN requests (behind Cloudflare Access, fully self-contained).
 const PATHS = {
   "pencil-line": "<path d=\"M13 21h8\" /> <path d=\"m15 5 4 4\" /> <path d=\"M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z\" />",
   "list": "<path d=\"M3 5h.01\" /> <path d=\"M3 12h.01\" /> <path d=\"M3 19h.01\" /> <path d=\"M8 5h13\" /> <path d=\"M8 12h13\" /> <path d=\"M8 19h13\" />",

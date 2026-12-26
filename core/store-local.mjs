@@ -41,7 +41,7 @@ export class LocalStore {
     return entry;
   }
 
-  // 日付の変更で所属月が変わりうるため、全月から除いてから入れ直す。
+  // A date change can move the month, so remove from all months and reinsert.
   async updateEntry(id, patch) {
     const all = await this.listEntries();
     const target = all.find((e) => e.id === id);

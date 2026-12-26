@@ -12,7 +12,7 @@ const api = async (p, opt) => {
 const MONTHS = [...Array(12)].map((_, i) => `${i + 1}月`);
 const MON_EN = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
 
-// data-icon を実SVGへ置き換える。静的HTMLと動的生成の両方で同じ経路を通す。
+// Replace data-icon with the real SVG. Static HTML and generated DOM go through the same path.
 function paintIcons(root = document) {
   for (const n of root.querySelectorAll('i[data-icon]')) {
     n.innerHTML = icon(n.dataset.icon);
@@ -98,7 +98,7 @@ function setKind(k) {
 $('#k-expense').onclick = () => setKind('expense');
 $('#k-revenue').onclick = () => setKind('revenue');
 
-// Retina のスクショは実寸が大きい。長辺と WebP 再圧縮で落とす（hi と同じ方針）。
+// Retina screenshots are large. Shrink by long edge and WebP re-encoding (same approach as hi).
 async function compressImage(blob, { maxDim = 1600, quality = 0.7, skipBelowBytes = 300 * 1024 } = {}) {
   let bitmap;
   try { bitmap = await createImageBitmap(blob); } catch { return blob; }
@@ -117,8 +117,8 @@ const kb = (n) => Math.round(n / 1024);
 const uploadReceipt = (id, blob) =>
   fetch(`/api/receipts/${id}?name=${Date.now()}.${blob.type.split('/')[1] || 'png'}`, { method: 'POST', body: blob });
 
-// 貼り付けとファイル選択の両方が、圧縮して onDone へ渡す先を共有する。
-// 画像以外が来たら何もしない（貼り付け・選択どちらでも同じ扱い）。
+// Paste and file selection share the step that compresses and hands off to onDone.
+// Ignore anything that is not an image (same for paste and selection).
 async function attachImage(file, onDone) {
   if (!file || !file.type.startsWith('image/')) return;
   onDone(await compressImage(file), file);
@@ -131,7 +131,7 @@ async function takePaste(ev, onDone) {
   await attachImage(item.getAsFile(), onDone);
 }
 
-// 同じファイルを選び直せるよう、処理後は毎回 input の値をクリアする。
+// Clear the input value after each run so the same file can be picked again.
 function takeFile(onDone) {
   return async (ev) => {
     const file = ev.target.files?.[0];
@@ -140,7 +140,7 @@ function takeFile(onDone) {
   };
 }
 
-// 入力画面ではまだ取引が存在しないため、登録が済むまで画像を保持しておく。
+// No transaction exists yet on the entry screen, so hold the image until it is registered.
 let pending = null;
 function applyPending(blob, original) {
   pending = blob;
@@ -181,7 +181,7 @@ $('#submit').onclick = () => {
   };
   const attaching = pending;
 
-  // サーバーが採番する前の仮の行。成功したら本物と差し替え、失敗したら取り除く。
+  // Placeholder row until the server assigns an ID. Swap in the real one on success, remove it on failure.
   const draft = { ...body, id: `draft-${Date.now()}`, date: body.date ?? new Date().toISOString().slice(0, 10), receipts: [] };
   cachedEntries = [draft, ...cachedEntries]
     .sort((a, b) => (b.date + b.id).localeCompare(a.date + a.id));
@@ -199,7 +199,7 @@ $('#submit').onclick = () => {
   renderAccounts();
   setTimeout(() => ($('#msg').textContent = ''), 2500);
 
-  // サーバーへの反映（GitHubコミット）は遅いので背景で進める。フォームはここで確定させる。
+  // Saving to the server (GitHub commit) is slow, so run it in the background. Finalize the form here.
   (async () => {
     try {
       const created = await api('/api/entries', {
@@ -216,8 +216,8 @@ $('#submit').onclick = () => {
   })();
 };
 
-// 取得は1本にまとめ、以降の描画はキャッシュから行う。
-// GitHub 経由の一覧取得は遅く、登録・編集のたびに取り直すと待ちが目に見える。
+// Fetch once, then render from the cache.
+// Listing via GitHub is slow; refetching on every add or edit causes a visible wait.
 let cachedEntries = [];
 
 async function loadEntries() {
@@ -563,7 +563,7 @@ async function renderSettings() {
         </div>`).join('')
     : '<p class="empty">給与が未登録です。下から追加してください。</p>';
 
-  // 送信の完了を待たずに新しい設定で描き直す。失敗したらサーバーの値へ戻す。
+  // Redraw with the new settings without waiting for the request. Revert to the server values on failure.
   const save = (next) => {
     cachedSettings = next;
     renderSettings();

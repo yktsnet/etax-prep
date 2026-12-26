@@ -6,7 +6,7 @@ import { createApi } from '../core/api.mjs';
 const accounts = JSON.parse(await readFile(new URL('../config/accounts.json', import.meta.url), 'utf8'));
 const taxCfg = JSON.parse(await readFile(new URL('../config/tax-2026.json', import.meta.url), 'utf8'));
 
-// 保存先は差し替え可能な前提で書かれている。テストは実ストアに触れず fake で受ける。
+// The code assumes a swappable store. Tests use a fake and never touch a real one.
 class FakeStore {
   constructor() {
     this.entries = [];

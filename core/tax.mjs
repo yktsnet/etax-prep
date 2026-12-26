@@ -15,7 +15,7 @@ export function salaryIncome(gross, cfg) {
   return Math.max(0, gross - salaryDeduction(gross, cfg));
 }
 
-// 基礎控除は合計所得金額で変わる（所得税は令和7・8年分の特例上乗せで非単調）。
+// Basic deduction depends on total income (non-monotonic for income tax: special add-on for 令和7-8 (2025-2026)).
 export function basicDeduction(totalIncome, table) {
   for (const b of table) {
     if (b.upto === null || totalIncome <= b.upto) return b.amount;
@@ -32,8 +32,8 @@ function applyBrackets(taxable, brackets) {
   return { tax: 0, rate: 0 };
 }
 
-// 事業所得（青色控除後）と給与収入から、合算後の課税所得・税額・限界税率を出す。
-// deductions は社会保険料控除・iDeCo 等の所得控除の合計（基礎控除は含めない）。
+// From business income (after blue-return deduction) and salary revenue: combined taxable income, tax, marginal rate.
+// deductions is the sum of social insurance, iDeCo and other income deductions (basic deduction excluded).
 export function estimate({ businessIncome, salaryGross, deductions = 0, withheld = 0 }, cfg) {
   const salary = salaryIncome(salaryGross, cfg);
   const total = businessIncome + salary;
@@ -46,12 +46,12 @@ export function estimate({ businessIncome, salaryGross, deductions = 0, withheld
   const incomeTax = Math.floor(base * (1 + cfg.reconstruction_rate));
 
   const taxableResident = Math.max(0, total - deductions - residentBasic);
-  // 森林環境税は国税だが住民税と併せて賦課徴収されるため、納付額としては住民税に含めて出す。
+  // Forest environment tax is national but collected with resident tax, so include it in resident tax.
   const residentTax = Math.floor(taxableResident * cfg.resident_tax.rate)
     + cfg.resident_tax.per_capita
     + (cfg.resident_tax.forest_tax ?? 0);
 
-  // 経費を1円積んだときに減る税額。事業所得が0未満（損益通算後）でも、給与所得と通算されるので税額は減る。
+  // Tax saved per extra yen of expense. Even with negative business income, offsetting against salary lowers tax.
   const marginal = rate + cfg.resident_tax.rate + rate * cfg.reconstruction_rate;
 
   return {

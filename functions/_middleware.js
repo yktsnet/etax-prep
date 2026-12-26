@@ -1,5 +1,5 @@
-// Cloudflare Access は自前ドメインにしか適用できず、pages.dev は Cloudflare 所有のため
-// 本番・プレビューとも保護対象にできない。認証の無い入口を残さないよう、ここで塞ぐ。
+// Cloudflare Access applies only to your own domains; pages.dev belongs to Cloudflare, so neither
+// production nor preview can be protected. Block it here to leave no unauthenticated entrance.
 export const onRequest = ({ request, next }) => {
   const host = new URL(request.url).hostname;
   if (host === 'pages.dev' || host.endsWith('.pages.dev')) {

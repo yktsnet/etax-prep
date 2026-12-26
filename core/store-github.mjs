@@ -14,12 +14,12 @@ const b64decodeBytes = (b64) => {
 const b64decodeText = (b64) => new TextDecoder().decode(b64decodeBytes(b64));
 const b64encodeText = (text) => b64encode(new TextEncoder().encode(text));
 
-// GitHub リポジトリを正本とする保存先。追記も更新も Contents API の
-// read-modify-write（取得した sha を添えて PUT）で行う。単独利用のため競合は起きにくいが、
-// sha 不一致で 409 が返った場合は呼び出し側でやり直す。
+// Store with a GitHub repository as the source of truth. Appends and updates are Contents API
+// read-modify-write (PUT with the fetched sha). Conflicts are unlikely with a single user, but
+// on a 409 from a sha mismatch the caller retries.
 export class GitHubStore {
   constructor({ token, repo, branch = 'main', root = 'ledger' }) {
-    if (!token || !repo) throw new Error('GITHUB_TOKEN と GITHUB_REPO が要ります');
+    if (!token || !repo) throw new Error('GITHUB_TOKEN and GITHUB_REPO are required');
     this.token = token;
     this.repo = repo;
     this.branch = branch;
@@ -38,8 +38,8 @@ export class GitHubStore {
         ...init.headers,
       },
     });
-    // 404 が「まだ無い」を意味するのは取得のときだけ。GitHub は権限不足のトークンにも
-    // 404 を返すため、書き込みで握り潰すと保存に失敗しても成功として返ってしまう。
+    // 404 means "not there yet" only on reads. GitHub also returns 404 to tokens lacking
+    // permission, so swallowing it on writes would report a failed save as success.
     if (res.status === 404 && (init.method ?? 'GET') === 'GET') return null;
     if (!res.ok) throw new Error(`GitHub ${res.status}: ${(await res.text()).slice(0, 200)}`);
     return res.json();
@@ -78,7 +78,7 @@ export class GitHubStore {
     });
   }
 
-  async init() { /* GitHub 側は事前作成が不要 */ }
+  async init() { /* Nothing to create up front on GitHub */ }
 
   async #readJsonl(path) {
     const f = await this.#get(path);
@@ -113,7 +113,7 @@ export class GitHubStore {
     return entry;
   }
 
-  // 日付の変更で所属月が変わりうるため、旧月から取り除いて新月へ入れ直す。
+  // A date change can move the month, so remove from the old month and insert into the new one.
   async updateEntry(id, patch) {
     const files = (await this.#list(this.#path('entries'))).filter((f) => f.name.endsWith('.jsonl'));
 
@@ -150,8 +150,8 @@ export class GitHubStore {
     return rel;
   }
 
-  // Contents API は 1MB を超えるファイルの content を空で返す。そのまま復号すると
-  // 0 バイトの証憑が例外も出さずに通ってしまうため、raw で取り直す
+  // The Contents API returns empty content for files over 1MB. Decoding it as is would
+  // pass a 0-byte receipt through without an exception, so refetch as raw
   async readReceipt(rel) {
     const path = this.#path('receipts', rel);
     const f = await this.#get(path);

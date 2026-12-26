@@ -7,7 +7,7 @@ const el = (n, attrs = {}, text) => {
 };
 const yen = (n) => '¥' + Math.round(n).toLocaleString('ja-JP');
 
-// 目盛りは人が読める刻みへ丸める。1/2/5×10^n 以外を軸に出さない。
+// Round ticks to human-readable steps. Only 1/2/5×10^n appear on the axis.
 function niceMax(v) {
   if (v <= 0) return 1;
   const p = 10 ** Math.floor(Math.log10(v));
@@ -26,7 +26,7 @@ function tooltip(host) {
   };
 }
 
-// 売上と経費は同じ単位・同じスケールなので1軸のグループ棒で並べる。
+// Revenue and expense share unit and scale, so group the bars on one axis.
 export function monthlyColumns(host, { revenue, expense, labels }) {
   host.innerHTML = '';
   host.style.position = 'relative';
@@ -52,7 +52,7 @@ export function monthlyColumns(host, { revenue, expense, labels }) {
     const cx = padL + band * i + band / 2;
     svg.appendChild(el('text', { x: cx, y: H - 8, class: 'tick', 'text-anchor': 'middle' }, label));
 
-    // 値が0の月も薄い台座を描く。売上と経費が常に対で並び、欠けと0が見分けられる。
+    // Draw a faint base even for zero months: bars stay paired, and missing differs from 0.
     [['rev', revenue[i], cx - bw - 1], ['exp', expense[i], cx + 1]].forEach(([k, v, x]) => {
       const h = Math.max(2, ih - (y(v) - padT));
       const r = el('rect', {
@@ -74,7 +74,7 @@ export function monthlyColumns(host, { revenue, expense, labels }) {
 
 const SLOTS = 6;
 
-// 色数の上限を超えた科目は「その他」へ畳む。9個目の色を作らない。
+// Fold accounts beyond the color limit into 「その他」 (Other). Never create a ninth color.
 function foldTail(rows, keep) {
   if (rows.length <= keep) return rows;
   const head = rows.slice(0, keep - 1);

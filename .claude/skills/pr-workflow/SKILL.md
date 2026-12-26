@@ -1,18 +1,18 @@
 ---
 name: pr-workflow
-description: Issueファイルに基づく実装からローカルコミットまでの標準フロー。push・PR作成はしない（issue-finish が行う）
+description: Standard flow from implementing an issue file to a local commit. Does not push or create a PR (issue-finish does).
 disable-model-invocation: true
 ---
-以下の手順でissueを実行する。$ARGUMENTSにissueファイルのパスを渡す。
-**前提: AIはコードを書いてローカルにコミットするまでが担当。push・PR作成・マージ・実行確認はuserと issue-finish が行う。リモート（origin / GitHub）には一切触れない。**
+Execute the issue with the steps below. Pass the issue file path in $ARGUMENTS.
+**Premise: the AI is responsible only up to writing code and committing locally. Push, PR creation, merge, and runtime checks are done by the user and issue-finish. Never touch the remote (origin / GitHub).**
 
-1. issueファイルを読む
-2. `git status` で、ブランチが `claude/{id}-{branch-slug}` かつワーキングツリーがクリーンなことを確認する（ブランチとworktreeは issue() が作成済み）。違えば報告して止まる
-3. 対象ファイルを読んで実装
-4. issueの「確認」項目と、リポ CLAUDE.md の「静的チェック / 検証手段」に従い提出前確認を行う。コードを読んでcaller・importの整合性も確認する。実行系・デプロイ系コマンド（rebuild / deploy / 本番起動）は実行しない
-5. issueの保証節がリポの保証台帳 `docs/guarantees/` の記載に影響する場合（新保証・変更・廃止）、テストと同じPR内で台帳（該当するファイルの表）を `docs/guarantees/README.md` の運用に従って更新する。台帳の更新漏れは実装未完了として扱う
-6. `git add {変更したファイル}` し、`git diff --name-only --cached` がissueの「対象」フィールドと完全一致することを確認する（保証台帳を更新した場合はそれも対象に含まれていること）。不一致なら実装に戻る
-7. コミットする（保証台帳を更新した場合は同じコミットに含める）。メッセージ本文に報告を入れる（issue-finish がこの本文をそのままPR本文として使う）。一時ファイルは作らず、heredoc で標準入力から渡して1コマンドに収めること:
+1. Read the issue file
+2. With `git status`, confirm the branch is `claude/{id}-{branch-slug}` and the working tree is clean (issue() has already created the branch and worktree). If not, report and stop
+3. Read the target files and implement
+4. Do the pre-submission checks per the issue's 「確認」 item and the repo CLAUDE.md's 「静的チェック / 検証手段」. Also read the code to confirm caller and import consistency. Do not run execution or deploy commands (rebuild / deploy / production start)
+5. If the issue's 「保証」 section affects the repo's guarantee ledger `docs/guarantees/` (new, changed, or retired guarantee), update the ledger (the table in the relevant file) in the same PR as the tests, following the operation rules in `docs/guarantees/README.md`. A missed ledger update means the implementation is incomplete
+6. Run `git add {changed files}` and confirm `git diff --name-only --cached` exactly matches the issue's 「対象」 field (if the guarantee ledger was updated, it must be included there too). If it does not match, go back to implementation
+7. Commit (include the guarantee ledger in the same commit if updated). Put the report in the message body (issue-finish uses this body as the PR body as is). Create no temporary files; pass it on stdin with a heredoc, in a single command:
    ```
    git commit -F - <<'EOF'
    {type}: {タイトル}
@@ -30,8 +30,8 @@ disable-model-invocation: true
    {Agent側で完結しない確認（実行・デプロイ・目視）を、リポ CLAUDE.md の検証手順の雛形に従って記載。なければ省略}
    EOF
    ```
-8. `hunk session comment list --repo . --type all` を実行する（`--type`を省略するとagent向けのlive commentしか返らず、ユーザーがTUI上で`c`キー等で残した人間のnoteは出力に含まれない）。何か出力があれば、その内容（ユーザーからの修正依頼・質問）に対応し、必要なら追加コミットする。この確認は1回だけ行い、対応後に再度確認はしない（無限ポーリングを避ける）。ライブセッションが無い場合はそのまま次へ進む
-9. push・PR作成はせずに終了。以下を出力する:
+8. Run `hunk session comment list --repo . --type all` (without `--type` only live comments for agents are returned, and human notes the user left in the TUI with the `c` key etc. are not in the output). If there is any output, address it (the user's change requests or questions) and commit additionally if needed. Check only once; do not check again after addressing it (avoid endless polling). If there is no live session, just continue
+9. Finish without pushing or creating a PR. Output the following:
    ✅ Committed on {branch}: {type}: {タイトル}
    Review: git diff main...{branch}
    Next: issue-finish → push・PR作成・マージ

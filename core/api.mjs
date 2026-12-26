@@ -35,8 +35,8 @@ async function dashboard(store, accounts, taxCfg, year) {
   };
 }
 
-// ローカル開発（node:http）と Cloudflare Pages Functions が同じ実装を通るよう、
-// Request → Response の Web 標準インターフェースで書く。差は store だけ。
+// Written against the web-standard Request → Response interface so that local dev (node:http)
+// and Cloudflare Pages Functions share one implementation. Only the store differs.
 export function createApi({ store, accounts, taxCfg }) {
   return async function handle(request) {
     const url = new URL(request.url);
@@ -89,7 +89,7 @@ export function createApi({ store, accounts, taxCfg }) {
           return json(await store.updateEntry(id, { receipts: [...(cur.receipts ?? []), saved] }));
         }
 
-        // 証憑そのものは消さず、取引からの紐付けだけを外す。訂正の履歴を残すため。
+        // Keep the receipt; only unlink it from the transaction, to preserve the correction history.
         if (method === 'DELETE') {
           const [id, ...file] = rest;
           const ref = `${id}/${file.join('/')}`;

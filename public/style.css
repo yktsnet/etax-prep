@@ -157,10 +157,10 @@ button.danger .ic { width: 1rem; height: 1rem; }
 .paste-area:hover { border-color: var(--faint); }
 .paste-area:focus { outline: none; border-color: var(--accent); color: var(--accent); }
 #paste-preview img { max-height: 130px; max-width: 100%; border-radius: var(--r-sm); margin-bottom: .5rem; display: block; }
-/* 貼り付けはポインタで操作できない端末では成立しない。ファイル選択（.file-btn）は残す。 */
+/* Paste does not work on devices without a pointer. Keep file selection (.file-btn). */
 @media (hover: none) and (pointer: coarse) {
   .paste-area { display: none; }
-  /* 貼り付けが消えて唯一の添付導線になるため、指で押せる幅と高さに広げる。 */
+  /* With paste gone this is the only way to attach, so size it for a finger. */
   .file-btn { flex: 1; padding: .8rem 1rem; }
 }
 

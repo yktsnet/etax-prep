@@ -17,7 +17,7 @@ const ok = (body) => new Response(JSON.stringify(body), {
 
 // Guarantee: listEntries returns an empty list when the target does not exist (404)
 // Guarantee: readReceipt returns null when the target does not exist (404)
-test('取得の404は「まだ無い」として扱う', async () => {
+test('a 404 on read is treated as "does not exist yet"', async () => {
   const restore = stubFetch(async () => notFound());
   try {
     assert.deepEqual(await store().listEntries(), []);
@@ -26,7 +26,7 @@ test('取得の404は「まだ無い」として扱う', async () => {
 });
 
 // Guarantee: addEntry throws when a write is refused with a 404, rather than reporting success for a save that did not happen
-test('書き込みの404は握り潰さず例外にする', async () => {
+test('a 404 on write is raised as an exception, not swallowed', async () => {
   const restore = stubFetch(async (_url, init) => (init?.method === 'PUT' ? notFound() : ok([])));
   try {
     await assert.rejects(
@@ -37,7 +37,7 @@ test('書き込みの404は握り潰さず例外にする', async () => {
 });
 
 // Guarantee: saveReceipt turns a failed write into an exception
-test('証憑の保存も書き込み失敗を例外にする', async () => {
+test('saving a receipt also raises an exception on write failure', async () => {
   const restore = stubFetch(async (_url, init) => (init?.method === 'PUT' ? notFound() : ok([])));
   try {
     await assert.rejects(() => store().saveReceipt('a', 'r.png', new Uint8Array([1])), /GitHub 404/);
@@ -45,7 +45,7 @@ test('証憑の保存も書き込み失敗を例外にする', async () => {
 });
 
 // Guarantee: saveSettings turns a failed write into an exception
-test('設定の保存も書き込み失敗を例外にする', async () => {
+test('saving settings also raises an exception on write failure', async () => {
   const restore = stubFetch(async (_url, init) => (init?.method === 'PUT' ? notFound() : ok(null)));
   try {
     await assert.rejects(() => store().saveSettings({ salary: [] }), /GitHub 404/);
@@ -53,7 +53,7 @@ test('設定の保存も書き込み失敗を例外にする', async () => {
 });
 
 // Guarantee: readReceipt refetches a receipt too large for the Contents API to return content (over 1MB) as raw and returns its bytes
-test('1MB を超える証憑は raw で取り直して中身を返す', async () => {
+test('a receipt over 1MB is fetched again as raw and its content returned', async () => {
   const body = new Uint8Array([7, 8, 9]);
   const restore = stubFetch(async (_url, init) => (
     init?.headers?.accept === 'application/vnd.github.raw'
@@ -67,7 +67,7 @@ test('1MB を超える証憑は raw で取り直して中身を返す', async ()
 
 // Guarantee: GitHubStore fails at construction when the token is missing
 // Guarantee: GitHubStore fails at construction when the repository is missing
-test('トークンとリポジトリが無ければ生成時に落とす', () => {
+test('creation fails without a token and repository', () => {
   assert.throws(() => new GitHubStore({ repo: 'o/r' }), /GITHUB_TOKEN/);
   assert.throws(() => new GitHubStore({ token: 't' }), /GITHUB_REPO/);
 });

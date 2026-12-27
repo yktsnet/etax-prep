@@ -1,36 +1,36 @@
-# 自分の自治体・年分に合わせる
+# Adapting to your municipality and tax year
 
-同梱の `config/tax-2026.json` は **大阪市・令和8年（2026）年分** の設定である。他の自治体や別の年分で使うには、この設定ファイルを差し替える。計算コードは触らない。
+The bundled `config/tax-2026.json` is the configuration for **Osaka City (大阪市), tax year 2026 (令和8年)**. To use another municipality or year, replace this configuration file. Do not touch the calculation code.
 
-## 地域差が出るのはどこか
+## What differs by region
 
-住民税だけである。所得税・復興特別所得税は全国共通で、`income_tax_brackets` `salary_deduction` `basic_deduction` `reconstruction_rate` に地域差は無い。
+Only resident tax (住民税). Income tax and the special income tax for reconstruction are the same nationwide, and `income_tax_brackets`, `salary_deduction`, `basic_deduction` and `reconstruction_rate` have no regional differences.
 
-`resident_tax` ブロックの3つを自分の自治体の値に直す。
+Change the 3 keys in the `resident_tax` block to the values of your municipality.
 
-| キー | 大阪市の値 | 何が違うか |
+| Key | Value for Osaka City | What differs |
 |---|---|---|
-| `rate` | `0.10` | 所得割の合計税率。ほぼ全ての自治体で 10%（市町村6%＋道府県4%、政令指定都市は市8%＋府県2%で合計は同じ）。名古屋市 9.7%・豊岡市 10.1% など例外が数えるほどある |
-| `per_capita` | `4300` | 均等割。標準は市町村3,000円＋道府県1,000円＝4,000円。**道府県が条例で上乗せしている分がここに乗る**（大阪府は森林環境税300円で1,300円）。上乗せの有無と額は都道府県ごとに違う |
-| `forest_tax` | `1000` | 森林環境税（国税）。全国一律1,000円で、住民税と併せて賦課徴収されるため納付額に含めている。省略すると0として扱う |
+| `rate` | `0.10` | Total rate of the income-based levy (所得割). 10% in almost all municipalities (municipality 6% + prefecture 4%; in designated cities, city 8% + prefecture 2%, the same total). There are only a few exceptions, such as Nagoya 9.7% and Toyooka 10.1% |
+| `per_capita` | `4300` | Per-capita levy (均等割). The standard is municipality 3,000 yen + prefecture 1,000 yen = 4,000 yen. **Any amount the prefecture adds by ordinance goes here** (Osaka Prefecture adds 300 yen as its forest environment tax, making 1,300 yen). Whether there is an addition, and how much, differs by prefecture |
+| `forest_tax` | `1000` | Forest environment tax (森林環境税, a national tax). A uniform 1,000 yen nationwide; it is levied and collected together with resident tax, so it is included in the amount payable. Treated as 0 if omitted |
 
-`municipality` は人が読むためだけの札で、計算には使わない。
+`municipality` is only a label for people to read and is not used in the calculation.
 
-### 自分の値の調べ方
+### How to find your values
 
-「**〈市区町村名〉 市民税 府民税 税額の計算**」で自治体の公式ページを引く。均等割の内訳（市町村分・道府県分）と所得割の税率が表で載っている。都道府県の上乗せは市区町村のページ側に含めて書かれていることが多い。
+Search for your municipality's official page with 「**〈市区町村名〉 市民税 府民税 税額の計算**」. The breakdown of the per-capita levy (municipal and prefectural parts) and the rate of the income-based levy are listed in a table. The prefectural addition is often included on the municipality's page.
 
-## 年分を増やす
+## Adding a tax year
 
-`config/tax-<年>.json` を追加する。税率・控除額は毎年の税制改正で動くので、**運用開始前と各年分の申告前に国税庁の一次情報で必ず裏を取る**。
+Add `config/tax-<year>.json`. Tax rates and deduction amounts move with each year's tax reform, so **always verify them against primary sources of the National Tax Agency (国税庁) before starting operation and before filing for each year**.
 
-同梱の 2026 年分は次を反映している。
+The bundled 2026 configuration reflects the following.
 
-- 給与所得控除の最低保障額 65万円（給与収入190万円以下は定額）
-- 基礎控除の所得帯別テーブル。令和7・8年分は特例の上乗せがあり、合計所得132万円以下で95万円、336万円超489万円以下で68万円、489万円超655万円以下で63万円と**非単調**になる。令和9年分以降はこの特例が無いので必ず引き直すこと
-- 住民税の基礎控除は引き上げ対象外で43万円据え置き。所得税とは別テーブルにしてある
+- Minimum guaranteed salary income deduction of 650,000 yen (a fixed amount for salary revenue of 1.9 million yen or less)
+- Table of the basic deduction by income band. For 令和7–8 (2025–2026) there is a special add-on, and it becomes **non-monotonic**: 950,000 yen for total income of 1.32 million yen or less, 680,000 yen for over 3.36 million up to 4.89 million yen, and 630,000 yen for over 4.89 million up to 6.55 million yen. From 令和9 (2027) this special add-on does not exist, so always rebuild the table
+- The basic deduction for resident tax is not covered by the increase and stays at 430,000 yen. It is in a separate table from income tax
 
-## 限界
+## Limitations
 
-- 均等割・森林環境税は非課税限度額以下なら課されないが、この設定では所得の多寡によらず定額で乗せている。所得が極端に低い年の住民税は過大に出る
-- 住民税の所得割は前年所得に対する課税だが、この計算は同年の所得から概算するもの。申告時の見込み額として使う
+- The per-capita levy and the forest environment tax are not charged at or below the tax-exempt limit, but this configuration adds them as fixed amounts regardless of income. Resident tax comes out too high in a year with extremely low income
+- The income-based levy of resident tax is charged on the previous year's income, but this calculation estimates it from the same year's income. Use it as an estimate at filing time

@@ -1,5 +1,5 @@
 {
-  "_": "税率・控除額は毎年改正されうる。運用開始前と各年分の申告前に国税庁の一次情報で必ず裏を取ること。",
+  "_": "Tax rates and deduction amounts can change every year. Always verify them against primary sources of the National Tax Agency (国税庁) before starting operation and before filing for each year.",
   "year": 2026,
   "aoiro_deduction": 650000,
   "salary_deduction": {
@@ -42,7 +42,7 @@
   ],
   "reconstruction_rate": 0.021,
   "resident_tax": {
-    "_": "地域差が出るのはこのブロックだけ。他の自治体で使うときは docs/localization.md を見ること。",
+    "_": "This block is the only one that differs by region. To use it for another municipality, see docs/localization.md.",
     "municipality": "大阪市",
     "rate": 0.10,
     "per_capita": 4300,

@@ -77,15 +77,15 @@ Main transaction fields:
 
 There are five tabs: Entry (input) / Ledger (list and edit) / Business (business figures) / Tax (filing figures) / Settings (salary and deductions).
 
-Do not show salary on Business. Salary is combined only for the tax filing, and is not mixed into the screen that shows the state of the business.
+Do not show salary on Business. Salary is combined only for the tax filing, never on the screen that shows how the business is doing.
 
 ## Conventions
 
 ### Do not add dependencies
 
-No build step and no npm dependencies. The browser and Node read plain ESM as is. Only the needed Lucide icons are bundled as SVG in `public/icons.js`; nothing goes out to a CDN.
+No build step and no npm dependencies. The browser and Node read plain ESM as is. Only the Lucide icons in use are bundled as SVG in `public/icons.js`; nothing is loaded from a CDN.
 
-Before adding a new library, first consider whether you can do without it. At this scale you usually can.
+Before adding a new library, consider whether you can do without it. At this scale you usually can.
 
 ### Keep business logic independent of the runtime
 
@@ -95,20 +95,20 @@ When adding a new API, write it in `core/api.mjs`. Do not write it in `dev/serve
 
 ### Keep aggregation pure
 
-Functions in `core/aggregate.mjs` and `core/tax.mjs` only return output from input; they neither fetch nor save. This property is what makes them testable.
+Functions in `core/aggregate.mjs` and `core/tax.mjs` only compute output from input; they neither fetch nor save. That is what makes them testable.
 
 ### Put year-dependent numbers in config
 
-Tax rates, deduction amounts, and caps go in `config/tax-<年>.json`; calculation code knows nothing about years. Amount thresholds (100,000, 300,000, etc.) likewise move into config where they can.
+Tax rates, deduction amounts, and caps go in `config/tax-<年>.json`; calculation code knows nothing about years. Move amount thresholds (such as 100,000 and 300,000) into config too where possible.
 
 ### Never erase records
 
-Voiding is expressed by the `void` flag, and detaching a receipt by moving it to `detachedReceipts`. Do not write code that deletes lines or files, because the Electronic Books Preservation Act (電子帳簿保存法) requires a history of corrections and deletions.
+Void a transaction with the `void` flag, and detach a receipt by moving it to `detachedReceipts`. Do not write code that deletes lines or files, because the Electronic Books Preservation Act (電子帳簿保存法) requires a history of corrections and deletions.
 
 ### UI
 
 - Dark-only. Do not write `prefers-color-scheme` branches
-- Only charts carry color. UI chrome stays achromatic plus one subdued accent color
+- Only charts carry color. UI chrome uses only neutrals plus one subdued accent color
 - Chart colors follow the validated palette of the `dataviz` skill. When adding a color, run `validate_palette.js`
 - Icons are Lucide. No emoji in the UI
 - Always reference CSS colors through `:root` tokens. No raw hex in rules
@@ -116,11 +116,11 @@ Voiding is expressed by the `void` flag, and detaching a receipt by moving it to
 ### Naming
 
 - Keys of stored data are English; strings shown in the UI are Japanese
-- Account names use the names on the financial statement (決算書) as is. No rewording of your own
+- Use the account names on the financial statement (決算書) as they are. Do not reword them
 
 ## Guarantees
 
-What the pure functions in `core/` (aggregation and tax calculation) and the responses of the HTTP API and the storage backend promise is written as `// Guarantee: <one English sentence>` right before the test that holds it. The UI (`public/`), its appearance and interactions, and anything checked by hand are not guarantees.
+Each promise made by the pure functions in `core/` (aggregation and tax calculation) and by the responses of the HTTP API and the storage backend is written as `// Guarantee: <one English sentence>` right before the test that holds it. The UI (`public/`), its appearance and interactions, and anything checked by hand are not guarantees.
 
 - Before adding, changing or removing a guarantee, put the English sentence and its Japanese translation in the issue's 保証 section and get the user's approval
 - After editing the comments, regenerate `docs/guarantees.md` with `python3 .claude/scripts/guarantees.py list --write`. Do not edit it by hand

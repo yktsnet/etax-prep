@@ -7,87 +7,87 @@ Behavior not listed here is not a promise and may change without notice.
 
 | Guarantee | Test |
 |---|---|
-| applied returns the face amount multiplied by the household apportionment ratio | `按分率を掛けた額が計上される` |
-| applied treats a voided transaction as 0 | `取消された取引は0として扱う` |
-| toJournal places the account on the debit side and owner's capital on the credit side for expenses | `費用の貸方は事業主借に固定される` |
-| The amount toJournal produces is the post-apportionment amount | `費用の貸方は事業主借に固定される` |
-| toJournal places the account on the credit side and owner's drawings on the debit side for revenue | `売上の貸方は売上高、借方は事業主貸になる` |
-| effectiveEntries spreads a lump-sum depreciation asset over three years from acquisition, one third of the acquisition cost per year | `一括償却は取得年から3年均等で費用化し、4年目には残らない` |
-| effectiveEntries books nothing for a lump-sum asset in its fourth year | `一括償却は取得年から3年均等で費用化し、4年目には残らない` |
-| effectiveEntries shifts the booking date of a lump-sum asset to the same month and day of the current year from the second year onward | `一括償却の2年目以降は当年の日付へ振り替わる` |
-| effectiveEntries books a small-amount-exemption asset in full in its acquisition year | `少額特例は取得年に全額、翌年には残らない` |
-| effectiveEntries books nothing for a small-amount-exemption asset after its acquisition year | `少額特例は取得年に全額、翌年には残らない` |
-| assetLedger excludes voided assets from the ledger | `取消された資産は台帳に載らない` |
-| consumptionTax extracts the embedded tax from tax-inclusive amounts to produce output and input tax | `消費税は税込から割り戻し、免税・2割特例・本則の3通りを出す` |
-| consumptionTax returns the payable under all three methods (exempt, 20% special provision, standard) | `消費税は税込から割り戻し、免税・2割特例・本則の3通りを出す` |
-| consumptionTax excludes out-of-scope tax categories from output tax | `対象外の税率区分は消費税に含めない` |
-| consumptionTax computes input tax from post-apportionment amounts | `仕入税額は按分後の金額から求める` |
-| accruals totals receivables and payables separately | `またぎの未収・未払を区分ごとに集計する` |
-| accruals returns the matching transactions | `またぎの未収・未払を区分ごとに集計する` |
-| accruals excludes ordinary transactions that carry no accrual category | `またぎの未収・未払を区分ごとに集計する` |
-| monthlyMatrix aggregates transactions by account and month | `科目×月は按分後の額で、指定年だけを集計する` |
-| The amounts monthlyMatrix aggregates are post-apportionment amounts | `科目×月は按分後の額で、指定年だけを集計する` |
-| monthlyMatrix excludes transactions outside the given year | `科目×月は按分後の額で、指定年だけを集計する` |
-| revenueByMonth aggregates revenue by month | `売上は月別に積み上がる` |
-| monthlyMatrix aggregates expenses only and excludes revenue | `科目×月は費用だけを集計し、売上を含めない` |
-| revenueByMonth excludes revenue from years other than the given year | `売上の月別は指定年以外の売上を含めない` |
-| salaryForYear resolves the monthly amount in effect for each month from the effective-date history | `給与は適用開始年月の履歴からその月に有効な額を引く` |
-| salaryForYear books no salary for months before the first effective month | `適用開始前の月は給与が立たない` |
-| consumptionTax also extracts the reduced 8% rate from tax-inclusive amounts | `軽減税率8%も税込から割り戻す` |
-| consumptionTax excludes voided transactions | `取消された取引は消費税の集計に入らない` |
+| applied returns the face amount multiplied by the household apportionment ratio | `books the amount multiplied by the apportionment ratio` |
+| applied treats a voided transaction as 0 | `treats a voided transaction as 0` |
+| toJournal places the account on the debit side and owner's capital on the credit side for expenses | `the credit side of an expense is fixed to owner\` |
+| The amount toJournal produces is the post-apportionment amount | `the credit side of an expense is fixed to owner\` |
+| toJournal places the account on the credit side and owner's drawings on the debit side for revenue | `the credit side of revenue is sales (売上高) and the debit side owner\` |
+| effectiveEntries spreads a lump-sum depreciation asset over three years from acquisition, one third of the acquisition cost per year | `lump-sum depreciation is expensed evenly over 3 years from acquisition and nothing remains in the 4th year` |
+| effectiveEntries books nothing for a lump-sum asset in its fourth year | `lump-sum depreciation is expensed evenly over 3 years from acquisition and nothing remains in the 4th year` |
+| effectiveEntries shifts the booking date of a lump-sum asset to the same month and day of the current year from the second year onward | `from the 2nd year, lump-sum depreciation moves to a date in the current year` |
+| effectiveEntries books a small-amount-exemption asset in full in its acquisition year | `the small-amount exemption is booked in full in the acquisition year and nothing remains the next year` |
+| effectiveEntries books nothing for a small-amount-exemption asset after its acquisition year | `the small-amount exemption is booked in full in the acquisition year and nothing remains the next year` |
+| assetLedger excludes voided assets from the ledger | `voided assets do not appear in the ledger` |
+| consumptionTax extracts the embedded tax from tax-inclusive amounts to produce output and input tax | `consumption tax is backed out of tax-inclusive amounts and given in 3 ways: exempt, 20% special and standard` |
+| consumptionTax returns the payable under all three methods (exempt, 20% special provision, standard) | `consumption tax is backed out of tax-inclusive amounts and given in 3 ways: exempt, 20% special and standard` |
+| consumptionTax excludes out-of-scope tax categories from output tax | `out-of-scope tax categories are not included in consumption tax` |
+| consumptionTax computes input tax from post-apportionment amounts | `input tax is computed from the post-apportionment amount` |
+| accruals totals receivables and payables separately | `receivables and payables across the year end are totaled per category` |
+| accruals returns the matching transactions | `receivables and payables across the year end are totaled per category` |
+| accruals excludes ordinary transactions that carry no accrual category | `receivables and payables across the year end are totaled per category` |
+| monthlyMatrix aggregates transactions by account and month | `account × month uses post-apportionment amounts and only the given year` |
+| The amounts monthlyMatrix aggregates are post-apportionment amounts | `account × month uses post-apportionment amounts and only the given year` |
+| monthlyMatrix excludes transactions outside the given year | `account × month uses post-apportionment amounts and only the given year` |
+| revenueByMonth aggregates revenue by month | `revenue accumulates by month` |
+| monthlyMatrix aggregates expenses only and excludes revenue | `account × month aggregates only expenses and does not include revenue` |
+| revenueByMonth excludes revenue from years other than the given year | `monthly revenue does not include revenue outside the given year` |
+| salaryForYear resolves the monthly amount in effect for each month from the effective-date history | `salary takes the amount in effect in each month from the history of start months` |
+| salaryForYear books no salary for months before the first effective month | `months before the start have no salary` |
+| consumptionTax also extracts the reduced 8% rate from tax-inclusive amounts | `the reduced rate of 8% is also backed out of tax-inclusive amounts` |
+| consumptionTax excludes voided transactions | `voided transactions are not included in the consumption tax totals` |
 
 ## tests/api.test.mjs
 
 | Guarantee | Test |
 |---|---|
-| Posting an entry with an unknown account returns 400 | `存在しない勘定科目での登録は400を返す` |
-| Posting an entry with a missing, zero, or negative amount returns 400 | `金額が無い、または0以下の登録は400を返す` |
-| Patching a non-existent transaction returns 404 | `存在しない取引の更新は404を返す` |
-| Requesting a non-existent receipt returns 404 | `存在しない証憑の取得は404を返す` |
-| On creation, the default apportionment ratio and tax category are filled in from the chart of accounts | `登録時に勘定科目マスタの既定按分率と税率区分が補完される` |
-| Explicitly supplied apportionment ratio and tax category take precedence over the defaults | `明示した按分率と税率区分は既定より優先される` |
-| An entry posted without a date is recorded with today's date | `日付を省略すると当日で登録される` |
-| A voided transaction drops out of aggregation | `取消しても取引は残り、集計からだけ外れる` |
-| A voided transaction remains in storage | `取消しても取引は残り、集計からだけ外れる` |
-| Detaching a receipt only removes the link from the transaction | `証憑を取り外しても紐付けが外れるだけで、ファイルは残る` |
-| A detached receipt is recorded in the detached list | `証憑を取り外しても紐付けが外れるだけで、ファイルは残る` |
-| The file of a detached receipt remains retrievable | `証憑を取り外しても紐付けが外れるだけで、ファイルは残る` |
-| The dashboard can aggregate by a specified year | `ダッシュボードは年を指定して集計できる` |
-| An unknown route returns 404 | `未知の経路は404を返す` |
+| Posting an entry with an unknown account returns 400 | `registering with a nonexistent account returns 400` |
+| Posting an entry with a missing, zero, or negative amount returns 400 | `registering without an amount, or with 0 or less, returns 400` |
+| Patching a non-existent transaction returns 404 | `updating a nonexistent transaction returns 404` |
+| Requesting a non-existent receipt returns 404 | `getting a nonexistent receipt returns 404` |
+| On creation, the default apportionment ratio and tax category are filled in from the chart of accounts | `registering fills in the default apportionment ratio and tax category of the account master` |
+| Explicitly supplied apportionment ratio and tax category take precedence over the defaults | `an explicit apportionment ratio and tax category take precedence over the defaults` |
+| An entry posted without a date is recorded with today's date | `omitting the date registers with today\` |
+| A voided transaction drops out of aggregation | `voiding keeps the transaction and removes it only from the totals` |
+| A voided transaction remains in storage | `voiding keeps the transaction and removes it only from the totals` |
+| Detaching a receipt only removes the link from the transaction | `detaching a receipt only removes the link and keeps the file` |
+| A detached receipt is recorded in the detached list | `detaching a receipt only removes the link and keeps the file` |
+| The file of a detached receipt remains retrievable | `detaching a receipt only removes the link and keeps the file` |
+| The dashboard can aggregate by a specified year | `the dashboard can aggregate a given year` |
+| An unknown route returns 404 | `an unknown route returns 404` |
 
 ## tests/store-github.test.mjs
 
 | Guarantee | Test |
 |---|---|
-| listEntries returns an empty list when the target does not exist (404) | `取得の404は「まだ無い」として扱う` |
-| readReceipt returns null when the target does not exist (404) | `取得の404は「まだ無い」として扱う` |
-| addEntry throws when a write is refused with a 404, rather than reporting success for a save that did not happen | `書き込みの404は握り潰さず例外にする` |
-| saveReceipt turns a failed write into an exception | `証憑の保存も書き込み失敗を例外にする` |
-| saveSettings turns a failed write into an exception | `設定の保存も書き込み失敗を例外にする` |
-| readReceipt refetches a receipt too large for the Contents API to return content (over 1MB) as raw and returns its bytes | `1MB を超える証憑は raw で取り直して中身を返す` |
-| GitHubStore fails at construction when the token is missing | `トークンとリポジトリが無ければ生成時に落とす` |
-| GitHubStore fails at construction when the repository is missing | `トークンとリポジトリが無ければ生成時に落とす` |
+| listEntries returns an empty list when the target does not exist (404) | `a 404 on read is treated as "does not exist yet"` |
+| readReceipt returns null when the target does not exist (404) | `a 404 on read is treated as "does not exist yet"` |
+| addEntry throws when a write is refused with a 404, rather than reporting success for a save that did not happen | `a 404 on write is raised as an exception, not swallowed` |
+| saveReceipt turns a failed write into an exception | `saving a receipt also raises an exception on write failure` |
+| saveSettings turns a failed write into an exception | `saving settings also raises an exception on write failure` |
+| readReceipt refetches a receipt too large for the Contents API to return content (over 1MB) as raw and returns its bytes | `a receipt over 1MB is fetched again as raw and its content returned` |
+| GitHubStore fails at construction when the token is missing | `creation fails without a token and repository` |
+| GitHubStore fails at construction when the repository is missing | `creation fails without a token and repository` |
 
 ## tests/tax.test.mjs
 
 | Guarantee | Test |
 |---|---|
-| salaryDeduction never falls below the floor amount for low income | `給与所得控除には下限がある` |
-| salaryDeduction follows the formula for each income bracket | `給与所得控除は収入帯ごとの式で決まる` |
-| salaryDeduction never exceeds the cap in the high-income bracket | `給与所得控除には上限がある` |
-| salaryIncome returns salary revenue minus the salary income deduction | `給与所得は収入から控除を引いた額` |
-| estimate subtracts income deductions and the basic deduction from total income to produce taxable income | `事業所得と給与所得を合算して課税所得を出す` |
-| salaryDeduction returns a flat amount across the bracket where the floor applies | `給与収入190万円までの給与所得控除は定額` |
-| basicDeduction returns the basic deduction for the band the total income falls in | `基礎控除は合計所得金額の帯で変わる` |
-| basicDeduction tapers the amount in the high-income bands | `基礎控除は高所得帯で逓減し0になる` |
-| basicDeduction returns 0 in the top band | `基礎控除は高所得帯で逓減し0になる` |
-| estimate uses a different basic deduction for resident tax than for income tax | `住民税の基礎控除は所得税と別の額を使う` |
-| estimate adds a positive business income to salary income to form total income | `黒字の事業所得は給与所得に足して合計所得金額になる` |
-| The taxable income estimate returns is rounded down to a multiple of ¥1,000 | `課税所得は1000円未満を切り捨てる` |
-| The income tax estimate returns includes the special reconstruction surtax | `所得税に復興特別所得税が上乗せされる` |
-| estimate offsets a business loss against salary income (taxable income and tax come out lower than with a business income of 0) | `事業が赤字なら給与所得と損益通算される` |
-| The resident tax estimate returns adds a flat per-capita levy and forest environment tax on top of the income-based portion | `住民税には均等割と森林環境税が定額で乗る` |
-| The marginal rate estimate returns is the sum of the income tax rate, the resident tax rate, and the reconstruction surtax | `限界税率は所得税・住民税・復興特別所得税の合計` |
-| estimate returns a negative balance (a refund) when tax withheld exceeds the tax computed | `源泉徴収済みが税額を上回れば還付になる` |
-| estimate never returns negative taxable income, even when income falls short of the deductions | `所得が控除に満たなくても課税所得と税額は負にならない` |
-| estimate never returns negative income tax, even when income falls short of the deductions | `所得が控除に満たなくても課税所得と税額は負にならない` |
+| salaryDeduction never falls below the floor amount for low income | `the salary income deduction has a lower limit` |
+| salaryDeduction follows the formula for each income bracket | `the salary income deduction is determined by a formula per revenue band` |
+| salaryDeduction never exceeds the cap in the high-income bracket | `the salary income deduction has an upper limit` |
+| salaryIncome returns salary revenue minus the salary income deduction | `salary income is revenue minus the deduction` |
+| estimate subtracts income deductions and the basic deduction from total income to produce taxable income | `taxable income is computed from business income and salary income combined` |
+| salaryDeduction returns a flat amount across the bracket where the floor applies | `the salary income deduction is a fixed amount up to 1.9 million yen of salary revenue` |
+| basicDeduction returns the basic deduction for the band the total income falls in | `the basic deduction changes with the band of total income` |
+| basicDeduction tapers the amount in the high-income bands | `the basic deduction tapers to 0 in the high income bands` |
+| basicDeduction returns 0 in the top band | `the basic deduction tapers to 0 in the high income bands` |
+| estimate uses a different basic deduction for resident tax than for income tax | `the basic deduction of resident tax uses a different amount from income tax` |
+| estimate adds a positive business income to salary income to form total income | `positive business income is added to salary income to give total income` |
+| The taxable income estimate returns is rounded down to a multiple of ¥1,000 | `taxable income is truncated below 1,000 yen` |
+| The income tax estimate returns includes the special reconstruction surtax | `the special income tax for reconstruction is added to income tax` |
+| estimate offsets a business loss against salary income (taxable income and tax come out lower than with a business income of 0) | `a business loss is offset against salary income` |
+| The resident tax estimate returns adds a flat per-capita levy and forest environment tax on top of the income-based portion | `the per-capita levy and forest environment tax are added to resident tax as fixed amounts` |
+| The marginal rate estimate returns is the sum of the income tax rate, the resident tax rate, and the reconstruction surtax | `the marginal rate is the sum of income tax, resident tax and the special income tax for reconstruction` |
+| estimate returns a negative balance (a refund) when tax withheld exceeds the tax computed | `withholding above the tax due gives a refund` |
+| estimate never returns negative taxable income, even when income falls short of the deductions | `taxable income and tax do not go negative even when income is below the deductions` |
+| estimate never returns negative income tax, even when income falls short of the deductions | `taxable income and tax do not go negative even when income is below the deductions` |

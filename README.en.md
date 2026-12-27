@@ -136,7 +136,7 @@ Contract-level guarantees and the tests backing them are collected in [docs/guar
 
 Tax rates and deduction amounts live in `config/tax-<year>.json`, and the calculation code knows nothing about the year. **The bundled values are for Osaka City and tax year 2026, and are not guaranteed to track annual tax reform.** Verify them against the National Tax Agency's primary sources before each filing. Every figure produced is an estimate and is not a guarantee that a return is correct.
 
-Resident tax differs by municipality in the per-capita levy. See [docs/localization.md](docs/localization.md) (Japanese) for how to adapt the config to your own municipality and tax year.
+Resident tax differs by municipality in the per-capita levy. See [docs/localization.md](docs/localization.md) for how to adapt the config to your own municipality and tax year.
 
 ## Deploy
 

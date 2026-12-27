@@ -1,69 +1,69 @@
-[🇯🇵 日本語](README.md) | [🇬🇧 English](README.en.md)
+[🇬🇧 English](README.md) | [🇯🇵 日本語](README.ja.md)
 
 # etax-prep
 
 [![CI](https://github.com/yktsnet/etax-prep/actions/workflows/ci.yml/badge.svg)](https://github.com/yktsnet/etax-prep/actions/workflows/ci.yml)
 
-会社員として給与を得ながら、副業で事業所得がある人のための帳簿。確定申告（青色65万・e-Tax）に備える記帳を、**金額と勘定科目だけで打てる Web アプリ**として実装し、複式簿記・家事按分・給与との合算を裏側で導出して申告書へ転記できる集計まで出す。
+Bookkeeping for the side business of someone who also draws a salary. A web app that prepares a Japanese blue-return tax filing (¥650k deduction, e-Tax) from **nothing but an amount and an account**, deriving double-entry bookkeeping, household-expense apportionment, and the merge with salary income behind the scenes, all the way to figures ready to transcribe onto the return.
 
 ## Screenshots
 
-`node dev/server.mjs` で同じ画面をローカルに再現できる（同梱のダミーデータを表示している）。
+`node dev/server.mjs` reproduces the same screens locally, showing the bundled dummy data.
 
-| 入力 | 台帳 |
+| Entry | Ledger |
 |---|---|
-| ![入力画面](docs/screenshots/entry.png) | ![台帳画面](docs/screenshots/ledger.png) |
-| 金額を打ち、科目をタップして送信する。日付・取引先・按分は既定値で埋まり、必要なときだけ開く。証憑は貼り付けまたはファイル選択でその場に添付できる | 月ごとに取引を並べ、按分率と証憑の有無を行に出す。取消した取引は打ち消し線で残り、集計から外れるだけで消えない |
+| ![Entry screen](docs/screenshots/entry.png) | ![Ledger screen](docs/screenshots/ledger.png) |
+| Type an amount, tap an account, submit. Date, counterparty, and apportionment are prefilled and only opened when needed. Receipts attach in place by pasting or picking a file | Transactions grouped by month, with apportionment ratio and receipt presence on the row. Voided transactions remain struck through — dropped from the totals, never deleted |
 
-| 事業 | 申告 |
+| Business | Tax |
 |---|---|
-| ![事業画面](docs/screenshots/business.png) | ![申告画面](docs/screenshots/tax.png) |
-| 売上・経費・事業所得と、月次推移および科目別内訳。給与を混ぜない事業だけの数字を示す | 事業所得と給与所得の合算から課税所得・所得税・住民税・還付見込みまでを1本の計算過程として並べる。決算整理で年をまたぐ未収・未払を拾う |
+| ![Business screen](docs/screenshots/business.png) | ![Tax screen](docs/screenshots/tax.png) |
+| Revenue, expenses, and business income, with a monthly trend and a per-account breakdown. Business figures only, with no salary mixed in | The merge of business and salary income laid out as one chain of arithmetic, through taxable income, income tax, resident tax, and the expected refund. Year-end adjustments pick up receivables and payables that straddle the year |
 
-## 前提
+## Assumptions
 
-次の3つを固定してある。汎用の会計 SaaS がこれらを入力のたびに聞くのは、あらゆる利用者を受け入れるためであり、1人分に固定すれば大半は事前に決まる。
+Three things are fixed. A general-purpose accounting SaaS asks about them on every entry because it has to accept every kind of user; fix them to one person and most of the answers are settled in advance.
 
-- **給与所得が別にある** — 事業の赤字は給与と損益通算され、経費1円あたりの効果も合算後の限界税率で決まる
-- **事業用の口座を分けていない** — 費用の支払は常に私費立替であり、貸方は事業主借に固定できる
-- **自宅の一部を按分する** — 科目ごとの既定率を自動適用する
+- **Salary income exists alongside** — a business loss is offset against that salary, and the effect of ¥1 of expense follows the marginal rate on the combined total
+- **No separate business account** — every expense is paid out of pocket, so the credit side is fixed to owner's capital
+- **Part of the home is apportioned** — per-account default ratios are applied automatically
 
 ## Overview
 
-記帳が続かない理由は、記録すべき量ではなく**1件あたりの判断の多さ**にある。借方と貸方、税率区分、按分率、資産計上の可否。支払いを済ませたその場でこれらを決めるのは現実的ではなく、後回しにした分は月末や年度末にまとめて思い出す作業になる。
+Bookkeeping stalls not because of how much there is to record, but because of **how many decisions each single entry demands**. Debit and credit, tax rate category, apportionment ratio, whether it counts as a fixed asset. Settling all of that on the spot, right after paying, is not realistic — and whatever gets put off becomes a month-end or year-end exercise in remembering.
 
-一方、確定申告の後段（決算・帳票・e-Tax への入力）は既存の手段で足りている。日本の確定申告向け OSS を調べると、青色申告決算書と仕訳帳を備えた帳簿システム、ローカルファーストの PWA 仕訳帳、AI エージェント用プラグインが見つかるが、いずれも後段が厚く、**日々の費用を最小手数で打ち込む入口としては設計されていない**。逆に入口が軽いものは家計簿アプリで、勘定科目を持たない。
+The later stages — closing, statements, entering figures into e-Tax — are already handled well enough by existing means. A survey of Japanese tax-filing OSS turns up bookkeeping systems with blue-return statements and journals, a local-first PWA journal, and an AI-agent plugin. All of them are thick at the back end and **none is designed as a front door for recording daily expenses in the fewest possible taps**. The tools that *are* light at the front door are household budget apps, which have no chart of accounts.
 
-前提を1人分に固定できるのは、自分で作る場合だけである。そこで入口だけを作り、判断を後ろへ送った。
+Fixing the assumptions to one person is only available to someone building it themselves. So: build only the front door, and defer every decision that can be deferred.
 
-| 入力時に決めること | 入力時に決めないこと |
+| Decided at entry time | Deferred |
 |---|---|
-| 金額 | 貸方（事業用口座を分けていないため事業主借に固定） |
-| 勘定科目 | 家事按分率（科目ごとの既定値を自動適用、後から上書き可） |
-| | 税率区分（同上。課税方式は年末に選ぶ） |
-| | 分類（迷ったら雑費で送信し、後でまとめて再割当て） |
+| Amount | The credit side (fixed to owner's capital, since no separate business account exists) |
+| Account | Apportionment ratio (per-account default applied automatically, overridable later) |
+| | Tax rate category (same; the consumption tax method is chosen at year end) |
+| | Classification (when unsure, file under miscellaneous and reassign in bulk later) |
 
-結果、日常の入力は **金額を打つ → 科目をタップ → 送信** の実質2アクションで終わる。青色65万控除に必要な複式簿記と貸借対照表は、この単式の入力から機械的に生成する。
+The result is that a routine entry takes effectively two actions: **type the amount, tap the account, submit**. The double-entry bookkeeping and balance sheet required for the ¥650k deduction are generated mechanically from this single-entry input.
 
-申告のほうは事業所得だけで完結しない。給与と損益通算される以上、事業の帳簿だけでは申告に必要な数字が出ないため、給与所得を合算した課税所得・所得税・住民税まで出す。
+The return itself does not end at business income. Since a business loss is offset against salary, the business books alone do not yield the figures the return needs — so the app carries the merge through to taxable income, income tax, and resident tax.
 
-ただし合算するのは申告のためであって、事業の実態を見るためではない。`Business` タブは事業の数字だけを示して給与を混ぜず、合算は `Tax` タブへ分離してある。
+That merge exists for the return, though, not for reading the business. The `Business` tab shows only the business's own figures and never mixes in salary; the combination is separated into the `Tax` tab.
 
 ## Architecture
 
 ```mermaid
 flowchart TB
-  UI["🖥️ public/<br/>ブラウザ（ダーク専用・ビルドなし）"]
+  UI["🖥️ public/<br/>Browser (dark only, no build step)"]
 
-  subgraph handler["core/api.mjs — Request → Response の単一ハンドラ"]
-    AGG["🧮 core/aggregate.mjs<br/>按分・仕訳・償却の展開・消費税"]
-    TAX["💴 core/tax.mjs<br/>給与所得控除・所得税・住民税"]
+  subgraph handler["core/api.mjs — single Request → Response handler"]
+    AGG["🧮 core/aggregate.mjs<br/>apportionment, journals, depreciation, consumption tax"]
+    TAX["💴 core/tax.mjs<br/>salary deduction, income tax, resident tax"]
   end
 
-  DEV["💻 dev/server.mjs<br/>node:http アダプタ"]
-  FN["☁️ functions/api/<br/>Pages Functions アダプタ"]
-  LOCAL["📁 LocalStore<br/>data/ 配下のファイル"]
-  GH[("🗄️ GitHub リポジトリ<br/>entries/*.jsonl + receipts/")]
+  DEV["💻 dev/server.mjs<br/>node:http adapter"]
+  FN["☁️ functions/api/<br/>Pages Functions adapter"]
+  LOCAL["📁 LocalStore<br/>files under data/"]
+  GH[("🗄️ GitHub repository<br/>entries/*.jsonl + receipts/")]
 
   UI --> DEV --> handler
   UI --> FN --> handler
@@ -71,35 +71,35 @@ flowchart TB
   handler --> GH
 ```
 
-実行環境が2つある（ローカルの node:http と Cloudflare Pages Functions）が、**業務ロジックは1本しかない**。両者は Web 標準の `Request → Response` ハンドラを呼ぶだけのアダプタで、差分は保存先だけに閉じている。`STORE=github` を付ければローカルから本番と同じ経路を検証できる。
+There are two runtimes (local node:http and Cloudflare Pages Functions), but **there is only one copy of the business logic**. Both are thin adapters that call a standard `Request → Response` handler, and the difference between them is confined to the storage backend. Setting `STORE=github` exercises the production path from a local machine.
 
-保存先の正本は GitHub リポジトリで、1取引が JSONL の1行、証憑が1ファイル。**clone ひとつで帳簿と証憑が完全に手元へ揃う。**
+The source of truth is a GitHub repository: one transaction per JSONL line, one file per receipt. **A single clone brings the complete ledger and all supporting documents to your machine.**
 
-保存形式・取引のフィールド・コードの規約は [CLAUDE.md](CLAUDE.md) にある。
+[CLAUDE.md](CLAUDE.md) covers the storage format, transaction fields, and coding conventions.
 
 ## Design Decisions
 
-判断の全文は [docs/design-decisions.md](docs/design-decisions.md)。中心にあるのは次の4つ。
+The full record is in [docs/design-decisions.md](docs/design-decisions.md). Four decisions sit at the centre.
 
-**単式で受け取り、複式へ変換する。** 65万控除は正規の簿記を要求するが、入力のたびに貸借を指定させると最小手数という目的を損なう。事業用の口座を分けていない以上、費用の支払は常に私費立替であり貸方は事業主借に固定できる。要件と軽さがここで両立する。
+**Accept single-entry input, convert to double-entry.** The ¥650k deduction requires proper bookkeeping, but asking for debit and credit on every entry defeats the goal of minimum effort. Since no separate business account exists, every expense is paid from personal funds, so the credit side can be fixed to owner's capital. The legal requirement and the lightness of entry are reconciled at exactly this point.
 
-**期中は現金主義、年末だけ発生主義へ寄せる。** 65万控除は発生主義が前提で、現金主義の特例（10万控除）とは両立しない。期中は入金日・支払日で1行入れ、12月末に年をまたぐ未収・未払だけを決算整理で拾えば結果は一致する。
+**Cash basis during the year, accrual only at year end.** The ¥650k deduction presupposes accrual accounting and is incompatible with the cash-basis special provision (which caps the deduction at ¥100k). Entering one line on the payment or receipt date during the year, then picking up only the receivables and payables that straddle the year end in December, produces the same result.
 
-**紙は電子化せず、電子取引データだけを扱う。** 2024年1月以降、電子取引データは電子保存が義務である一方、紙で受け取った領収書は原本を紙で保存すれば足りる。スキャナ保存は任意の制度で、要件を満たさないまま写真を撮っても原本を破棄できず二重管理になる。**制度上の切れ目と実装の境界を一致させた。**
+**Do not digitise paper; handle only electronic transaction data.** Since January 2024, electronic transaction data must be preserved electronically, while receipts handed over on paper may simply be kept as paper originals. Scanner preservation is an optional scheme, and photographing receipts without meeting its requirements does not let you discard the originals — it just creates duplicate management. **The boundary of the implementation was aligned with the boundary in the regulation.**
 
-**記録を消さない。** 電子帳簿保存法は訂正・削除の履歴を求める。取引の取消はフラグ、証憑の取り外しは退避先への記録で表し、行もファイルも削除しない。git 履歴と併せて二重に残る。
+**Never destroy a record.** Japan's Electronic Books Preservation Act requires a trail of corrections and deletions. Voiding a transaction sets a flag and detaching a receipt records it in a separate field; neither removes a line or a file. Combined with git history, the record survives twice over.
 
 ## Tech Stack
 
-| 技術 | 用途 | 選定理由 |
+| Technology | Role | Why this one |
 |---|---|---|
-| 素の ESM JavaScript | 全体 | 集計が主役で、入力直後に数字が反映される必要がある。ビルド時集計を挟む静的サイト生成は1件の入力ごとに再デプロイを待つことになり噛み合わない。ビルドステップも npm 依存も持たない |
-| Cloudflare Pages ＋ Functions | ホスティング | サーバーを維持せずスマホから使える。`hi` で同一構成の運用実績がある |
-| GitHub Contents API | 保存 | git 履歴が改ざん防止要件をそのまま満たす。DB を持つ構成と違い、ローカルへ完全な写しが残る |
-| Cloudflare Access | 認証 | アプリ側に認証を実装しない。Access を通った要求だけが届く前提で書く |
-| JSONL | 帳簿形式 | 追記が単純で、月ごとに分割でき、git の差分が読める |
-| Lucide | アイコン | 使う分だけ SVG を同梱し、CDN へ出ない。絵文字ではプロダクトの体裁が出ない |
-| Node 標準テストランナー | テスト | `Request`/`Response` を含め、追加の依存なしに走る |
+| Plain ESM JavaScript | Everything | Aggregation is the main event and figures must update the moment an entry lands. A static site generator that aggregates at build time would force a redeploy per entry. No build step and no npm dependencies. |
+| Cloudflare Pages + Functions | Hosting | Usable from a phone with no server to maintain. The same setup is already in production on a sibling project. |
+| GitHub Contents API | Storage | Git history satisfies the tamper-evidence requirement as-is. Unlike a database, a complete copy always remains locally. |
+| Cloudflare Access | Authentication | No authentication is implemented in the app; it is written on the assumption that only requests that cleared Access arrive. |
+| JSONL | Ledger format | Trivial to append, splits cleanly per month, and produces readable git diffs. |
+| Lucide | Icons | Only the icons in use are inlined as SVG, so nothing reaches a CDN. Emoji do not read as a product. |
+| Node's built-in test runner | Testing | Runs with no added dependencies, `Request`/`Response` included. |
 
 ## Quick Start
 
@@ -108,43 +108,43 @@ node dev/server.mjs        # → http://localhost:8099
 node --test 'tests/*.test.mjs'
 ```
 
-Node 24 以上。依存パッケージのインストールもビルドも要らない。保存先は `data/` 配下（git 管理外）になる。
+Node 24 or later. No dependency installation and no build. Data is stored under `data/` (not tracked by git).
 
-本番と同じ GitHub 経由の保存を手元で試す場合は、`.env.example` のキーを環境変数に与えて `STORE=github node dev/server.mjs` を実行する。
+To exercise GitHub-backed storage locally, supply the keys from `.env.example` as environment variables and run `STORE=github node dev/server.mjs`.
 
 ## Scope
 
-**扱うもの**
+**In scope**
 
-- 経費と売上の記帳、事後の編集と取消、証憑（スクショ）の添付
-- 家事按分、一括償却（3年均等）、少額特例（30万円未満）
-- 勘定科目×月の集計、経費の内訳、年をまたぐ未収・未払の決算整理
-- 給与所得との合算による課税所得・所得税・住民税・限界税率の試算
-- 消費税の3方式（免税・2割特例・本則）の比較
+- Recording expenses and revenue, editing and voiding after the fact, attaching receipts (screenshots)
+- Household-expense apportionment, lump-sum depreciation over three years, the small-amount exemption (under ¥300k)
+- Account-by-month aggregation, expense breakdown, year-end adjustment for receivables and payables that straddle the year
+- Estimating taxable income, income tax, resident tax, and the marginal rate after merging with salary income
+- Comparing the three consumption tax methods (exempt, 20% special provision, standard)
 
-**扱わないもの**
+**Out of scope**
 
-- e-Tax への電子申告・自動入力。確定申告書等作成コーナーへ手で転記する前提で、本アプリの出口は「転記できる数字」まで
-- 紙のレシートの電子化。封筒で原本を保管する
-- 30万円以上の資産の減価償却（耐用年数別の償却計算）
-- 銀行・クレジット明細の CSV 取込、レシート写真の OCR
-- 複数事業者・複数ユーザー
+- Electronic filing or automated data entry into e-Tax. Figures are transcribed by hand into the National Tax Agency's filing site; this app's output stops at "numbers you can transcribe".
+- Digitising paper receipts. Originals are kept in an envelope.
+- Depreciation of assets over ¥300k (useful-life-based schedules)
+- CSV import of bank or credit card statements, OCR of receipt photos
+- Multiple businesses or multiple users
 
 ## Guarantees
 
-契約面の保証と対応するテストは [docs/guarantees.md](docs/guarantees.md)（英語）にまとめてある。一覧はテストの直前の `Guarantee:` コメントから書き出す。ここに載っていない振る舞いは約束ではない。
+Contract-level guarantees and the tests backing them are collected in [docs/guarantees.md](docs/guarantees.md), which is generated from the `Guarantee:` comments right before the tests. Behaviour not listed there is not promised.
 
-税率・控除額は `config/tax-<年>.json` に切り出してあり、計算コードは年を知らない。**同梱の値は大阪市・2026年分のもので、毎年の改正に追従する保証をしない。** 各年分の申告前に国税庁の一次情報で必ず裏を取ること。算出される税額はいずれも見込みであり、申告内容の正しさを保証するものではない。
+Tax rates and deduction amounts live in `config/tax-<year>.json`, and the calculation code knows nothing about the year. **The bundled values are for Osaka City and tax year 2026, and are not guaranteed to track annual tax reform.** Verify them against the National Tax Agency's primary sources before each filing. Every figure produced is an estimate and is not a guarantee that a return is correct.
 
-住民税は自治体によって均等割の上乗せ額が違う。自分の自治体・年分に合わせる手順は [docs/localization.md](docs/localization.md)（英語）。
+Resident tax differs by municipality in the per-capita levy. See [docs/localization.md](docs/localization.md) for how to adapt the config to your own municipality and tax year.
 
 ## Deploy
 
-main への push を Cloudflare Pages が検知してビルド・配信する。GitHub Actions 側はテストのみを回し、デプロイ job を持たない。
+Cloudflare Pages picks up pushes to main and builds and serves them. GitHub Actions only runs tests and holds no deploy job.
 
-Cloudflare 側で設定するのは、ビルド出力ディレクトリ（`public`）と、帳簿リポジトリへ書き込むための環境変数（キーは `.env.example` を参照）。前段に Cloudflare Access を置き、Google ログインで絞る。
+What is configured on the Cloudflare side is the build output directory (`public`) and the environment variables used to write to the ledger repository (see `.env.example` for the keys). Cloudflare Access sits in front, restricted to Google sign-in.
 
-この構成を一から組むスクリプトの例は、codeview の [cf_setup.py](https://github.com/yktsnet/codeview/blob/main/codeview/cf_setup.py) にある。Pages プロジェクトの作成から Access のポリシーまでを REST API で通す。`<project>.pages.dev` は `functions/_middleware.js` が塞ぐ。
+For a script that builds this setup from scratch, see [cf_setup.py](https://github.com/yktsnet/codeview/blob/main/codeview/cf_setup.py) in codeview. It runs everything through the REST API, from creating the Pages project to the Access policy. `functions/_middleware.js` closes off `<project>.pages.dev`.
 
 ## License
 

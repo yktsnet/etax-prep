@@ -75,7 +75,7 @@ flowchart TB
 
 保存先の正本は GitHub リポジトリで、1取引が JSONL の1行、証憑が1ファイル。**clone ひとつで帳簿と証憑が完全に手元へ揃う。**
 
-ディレクトリ構成・保存形式・取引のフィールドは [context/structure.md](context/structure.md)、コードの規約は [context/conventions.md](context/conventions.md) にある。
+保存形式・取引のフィールド・コードの規約は [CLAUDE.md](CLAUDE.md) にある。
 
 ## Design Decisions
 

@@ -4,7 +4,7 @@
 
 A personal web app for preparing a Japanese tax return (確定申告; blue return (青色申告) with the ¥650,000 deduction, e-Tax). It minimizes the effort of daily expense entry and produces the totals needed at filing time. Typing into e-Tax itself is done by hand.
 
-The phase concept does not apply (because this is not under `~/github-public/`). The advisor may implement directly in open chat. The repo is to be made Public once ready for publication.
+The phase concept does not apply. The advisor may implement directly in open chat. The repo is public.
 
 ## Commands
 
